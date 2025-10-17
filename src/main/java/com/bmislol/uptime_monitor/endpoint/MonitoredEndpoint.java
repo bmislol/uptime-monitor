@@ -8,6 +8,8 @@ public class MonitoredEndpoint{
     private String name;
 
     // constructors
+    public MonitoredEndpoint() {}
+    
     public MonitoredEndpoint(Long id, String url, String name){
         this.id = id;
         this.url = url;
