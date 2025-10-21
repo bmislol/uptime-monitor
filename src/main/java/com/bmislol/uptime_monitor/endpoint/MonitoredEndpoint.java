@@ -20,7 +20,7 @@ public class MonitoredEndpoint{
     @Column(name = "url")
     private String url;
 
-    @Column(name = "created_at")
+    @Column(name = "last_checked_at")
     private LocalDateTime lastCheckedAt;
 
     @Column(name = "created_at")

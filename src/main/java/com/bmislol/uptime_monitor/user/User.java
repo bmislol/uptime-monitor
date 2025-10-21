@@ -5,14 +5,14 @@ import com.bmislol.uptime_monitor.endpoint.MonitoredEndpoint;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "user")
+@Table(name = "users")
 public class User{
 
     // fields for the user
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "user_id")
-    private long id;
+    private Long id;
 
     @Column(name = "username")
     private String username;
