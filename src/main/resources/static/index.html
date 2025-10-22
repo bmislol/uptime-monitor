@@ -7,8 +7,55 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <header>
+        <h1>Uptime Monitor</h1>
+        <div class="theme-switcher">
+            <button id="theme-toggle-btn">Toggle Thme</button>
+        </div>
+    </header>
     
-    <h1>Uptime Monitor</h1>
+    <main class="container">
+        <div class="panel">
+                <h2>Add User</h2>
+                <form id="add-user-form">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" required>
+                    <button type="submit">Create User</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Add Endpoint</h2>
+                <form id="add-endpoint-form">
+                    <label for="user-select-add">Select User:</label>
+                    <select id="user-select-add" required>
+                        <option value="">-- Please choose a user --</option>
+                        </select>
+                    
+                    <label for="endpoint-name">Name:</label>
+                    <input type="text" id="endpoint-name" required>
+                    
+                    <label for="endpoint-url">URL:</label>
+                    <input type="url" id="endpoint-url" placeholder="https://google.com" required>
+                    
+                    <button type="submit">Add Endpoint</button>
+                </form>
+            </div>
+
+        </section>
+
+        <section class="status-dashboard">
+            <h2>Endpoint Status</h2>
+            <label for="user-select-view">Select User to View:</label>
+            <select id="user-select-view">
+                <option value="">-- Please choose a user --</option>
+                </select>
+            
+            <div id="status-container">
+                </div>
+        </section>
+    </main>
+
     <script src="app.js"></script>
 </body>
 </html>
