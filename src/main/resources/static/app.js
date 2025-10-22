@@ -5,9 +5,45 @@ document.addEventListener('DOMContentLoaded', () => {
     const userSelectAdd = document.getElementById('user-select-add');
     const userSelectView = document.getElementById('user-select-view');
     const statusContainer = document.getElementById('status-container');
+    const themeToggleButton = document.getElementById('theme-toggle-btn'); 
+    const bodyElement = document.body; 
 
     let currentViewUserId = null;
     let pollingIntervalId = null;
+
+    // --- Theme Toggling ---
+
+    /**
+     * Applies the theme based on the preference stored in localStorage
+     */
+    function applyTheme() {
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'light') {
+            bodyElement.classList.add('light-mode');
+            themeToggleButton.textContent = 'Switch to Dark Mode';
+        } else {
+            bodyElement.classList.remove('light-mode');
+            themeToggleButton.textContent = 'Switch to Light Mode';
+        }
+    }
+
+    /**
+     * Toggles the theme between light and dark
+     */
+    function toggleTheme() {
+        bodyElement.classList.toggle('light-mode');
+
+        // Save the new preference
+        if (bodyElement.classList.contains('light-mode')) {
+            localStorage.setItem('theme', 'light');
+            themeToggleButton.textContent = 'Switch to Dark Mode';
+        } else {
+            localStorage.setItem('theme', 'dark');
+            themeToggleButton.textContent = 'Switch to Light Mode';
+        }
+    }
+
+    // --- End Theme Toggling ---
 
     /**
      * Fetches all users from the API and populates the dropdown menus
@@ -194,6 +230,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- Event Listeners ---
 
+    // 0. Listen for clicks on the theme toggle button
+    themeToggleButton.addEventListener('click', toggleTheme);
+
     // 1. Listen for changes on the "View Status" dropdown
     userSelectView.addEventListener('change', () => {
         // Stop any previous polling
@@ -225,4 +264,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 4. Initial load
     fetchUsers();
+    applyTheme();
 });
