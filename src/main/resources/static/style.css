@@ -136,3 +136,67 @@ button:hover {
     gap: 1rem;
     grid-template-columns: 1fr 1fr; /* Two cards per row */
 }
+
+/* --- Status Card Styling --- */
+.status-card {
+    background-color: var(--mantle);
+    border: 1px solid var(--surface);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.status-card h3 {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+}
+
+.status-card .url {
+    font-size: 0.9rem;
+    color: var(--subtext);
+    margin: 0;
+    word-break: break-all; /* Prevents long URLs from overflowing */
+}
+
+.status-card .meta {
+    font-size: 0.8rem;
+    color: var(--overlay);
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+}
+
+/* --- Status-Specific Colors --- */
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--overlay); /* Default 'pending' color */
+}
+
+.status-card.up .status-dot {
+    background-color: var(--green);
+}
+.status-card.up h3 {
+    color: var(--green);
+}
+
+.status-card.down .status-dot {
+    background-color: var(--red);
+}
+.status-card.down h3 {
+    color: var(--red);
+}
+
+.status-card.pending .status-dot {
+    background-color: var(--yellow);
+}
+.status-card.pending h3 {
+    color: var(--yellow);
+}
