@@ -200,3 +200,38 @@ button:hover {
 .status-card.pending h3 {
     color: var(--yellow);
 }
+
+/* --- Feedback Messages --- */
+#feedback-container {
+    position: fixed; /* Keep it fixed on the screen */
+    top: 20px;
+    right: 50%;
+    transform: translate(-50%);
+    z-index: 1000; /* Make sure it's above other elements */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-end; /* Align messages to the right */
+}
+
+.feedback-message {
+    padding: 10px 15px;
+    border-radius: 6px;
+    color: var(--base); /* Use base color for text */
+    font-size: 0.9rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    opacity: 1;
+    transition: opacity 0.5s ease-out; /* Fade out effect */
+}
+
+.feedback-message.success {
+    background-color: var(--green); /* Green for success */
+}
+
+.feedback-message.error {
+    background-color: var(--red); /* Red for error */
+}
+
+.feedback-message.info {
+    background-color: var(--blue); /* Blue for general info */
+}

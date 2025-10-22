@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const statusContainer = document.getElementById('status-container');
     const themeToggleButton = document.getElementById('theme-toggle-btn'); 
     const bodyElement = document.body; 
+    const feedbackContainer = document.getElementById('feedback-container');
 
     let currentViewUserId = null;
     let pollingIntervalId = null;
@@ -140,6 +141,28 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /**
+ * Displays a temporary feedback message to the user
+ * @param {string} message - The text to display
+ * @param {string} type - 'success', 'error', or 'info' for styling
+ */
+function showFeedback(message, type = 'info') {
+    const messageElement = document.createElement('div');
+    messageElement.className = `feedback-message ${type}`; // Apply type class
+    messageElement.textContent = message;
+
+    feedbackContainer.appendChild(messageElement);
+
+    // Remove the message after 5 seconds
+    setTimeout(() => {
+        messageElement.style.opacity = '0'; // Start fade out
+        // Wait for fade out animation to finish before removing
+        setTimeout(() => {
+            feedbackContainer.removeChild(messageElement);
+        }, 500); // 500ms matches the CSS transition duration
+    }, 5000); // 5000 milliseconds = 5 seconds
+}
+
+    /**
      * Handles the submission of the "Add User" form
      */
     async function addUser(event) {
@@ -171,9 +194,16 @@ document.addEventListener('DOMContentLoaded', () => {
             usernameInput.value = ''; // Clear the input field
             fetchUsers(); // Refresh the user dropdowns
 
+            // User created successfully!
+    console.log('User created:', await response.json());
+    usernameInput.value = ''; // Clear the input field
+    fetchUsers(); // Refresh the user dropdowns
+    showFeedback(`User '${username}' added successfully!`, 'success'); // <-- ADD THIS
+
         } catch (error) {
             console.error('Error adding user:', error);
             alert('Failed to add user.');
+            showFeedback('Error adding user.', 'error'); 
         }
     }
 
@@ -221,10 +251,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (selectedUserId === userSelectView.value) {
                 fetchEndpoints(selectedUserId);
             }
+            showFeedback(`Endpoint '${name}' added successfully!`, 'success');
 
         } catch (error) {
             console.error('Error adding endpoint:', error);
             alert('Failed to add endpoint.');
+            showFeedback('Error adding endpoint.', 'error'); 
         }
     }
 
@@ -244,6 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentViewUserId = userSelectView.value; // Store the selected user ID
 
         fetchEndpoints(currentViewUserId); // Fetch immediately when selected
+        showFeedback(`Showing endpoints for user...`, 'info');
 
         // Start polling ONLY if a valid user is selected
         if (currentViewUserId) {
