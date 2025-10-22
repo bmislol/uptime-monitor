@@ -18,12 +18,10 @@ public class MonitoringController{
 
     // --- DEPENDANCY INJECTION ---
     private final MonitoredEndpointRepository endpointRepository;
-    private final UserRepository userRepository;
 
     // special constructor for Spring to perform the injection
-    public MonitoringController(MonitoredEndpointRepository endpointRepository, UserRepository userRepository){
+    public MonitoringController(MonitoredEndpointRepository endpointRepository){
         this.endpointRepository = endpointRepository;
-        this.userRepository = userRepository;
     }
 
     // GET /api/endpoints - Return the whole list from the database
@@ -31,23 +29,6 @@ public class MonitoringController{
     public List<MonitoredEndpoint> getAllEndpoints(){
         // this queries "SELECT * FROM endpoints"
         return endpointRepository.findAll();
-    }
-
-    // POST /api/endoints - Adds a new endpoint to the database
-    @PostMapping
-    public MonitoredEndpoint createEndpoint(@RequestBody MonitoredEndpoint endpoint){
-        // 1. Find the user to associate the endpoint with
-        // we'll hardcode the user id as one
-        // implement later code to get this dynamaclly from login info
-        User user = userRepository.findById(1L).orElseThrow(() -> new RuntimeException("User with ID 1 not found"));
-
-        // 2. set the new fields before saving
-        endpoint.setUser(user);
-        endpoint.setCreatedAt(LocalDateTime.now());
-
-        // 3. save the endpoint to the database
-        // this runs the insert query andthe db generates the id.
-        return endpointRepository.save(endpoint);
     }
 
     // DELETE /api/endoints/{id} - Removes an endpoint from thew database

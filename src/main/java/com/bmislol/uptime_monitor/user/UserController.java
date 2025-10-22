@@ -1,5 +1,6 @@
 package com.bmislol.uptime_monitor.user;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +24,20 @@ public class UserController{
     @PostMapping
     public User createUser(@RequestBody User user){
         return userRepository.save(user);
+    }
+
+    // API endpoint for adding endpoints (api/users/{userId}/endpoints)
+    @PostMapping("/{userId}/endpoints")
+    public MonitoredEndpoint createEndpointForUser(@PathVariable Long userId, @RequestBody MonitoredEndpoint endpoint){
+        // find the user from the url
+        User user = userRepository.findById(userId).orElseThrow(() -> new RuntimeException("User not found with id: " + userId));
+
+        // set the user and creation time 
+        endpoint.setUser(user);
+        endpoint.setCreatedAt(LocalDateTime.now());
+
+        // save the new endpoint
+        return endpointRepository.save(endpoint);
     }
 
     // API endpoint for select user
