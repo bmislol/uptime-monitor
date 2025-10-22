@@ -2,6 +2,8 @@ package com.bmislol.uptime_monitor.user;
 
 import java.util.Set;
 import com.bmislol.uptime_monitor.endpoint.MonitoredEndpoint;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -17,6 +19,7 @@ public class User{
     @Column(name = "username")
     private String username;
 
+    @JsonIgnore
     @OneToMany(mappedBy = "user")
     private Set<MonitoredEndpoint> endpoints;
 
