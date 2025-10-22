@@ -6,6 +6,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const userSelectView = document.getElementById('user-select-view');
     const statusContainer = document.getElementById('status-container');
 
+    let currentViewUserId = null;
+    let pollingIntervalId = null;
+
     /**
      * Fetches all users from the API and populates the dropdown menus
      */
@@ -100,14 +103,126 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    /**
+     * Handles the submission of the "Add User" form
+     */
+    async function addUser(event) {
+        event.preventDefault(); // Prevent the default form submission (page reload)
+        
+        const usernameInput = document.getElementById('username');
+        const username = usernameInput.value.trim(); // Get the value and remove whitespace
+
+        if (!username) {
+            alert('Please enter a username.');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username: username }), // Send username as JSON
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            // User created successfully!
+            console.log('User created:', await response.json());
+            usernameInput.value = ''; // Clear the input field
+            fetchUsers(); // Refresh the user dropdowns
+
+        } catch (error) {
+            console.error('Error adding user:', error);
+            alert('Failed to add user.');
+        }
+    }
+
+    /**
+     * Handles the submission of the "Add Endpoint" form
+     */
+    async function addEndpoint(event) {
+        event.preventDefault(); // Prevent page reload
+
+        const selectedUserId = userSelectAdd.value;
+        const endpointNameInput = document.getElementById('endpoint-name');
+        const endpointUrlInput = document.getElementById('endpoint-url');
+
+        const name = endpointNameInput.value.trim();
+        const url = endpointUrlInput.value.trim();
+
+        if (!selectedUserId) {
+            alert('Please select a user.');
+            return;
+        }
+        if (!name || !url) {
+            alert('Please enter both name and URL.');
+            return;
+        }
+
+        try {
+            const response = await fetch(`/api/users/${selectedUserId}/endpoints`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ name: name, url: url }), // Send name and URL as JSON
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            // Endpoint created successfully!
+            console.log('Endpoint created:', await response.json());
+            endpointNameInput.value = ''; // Clear the fields
+            endpointUrlInput.value = '';
+
+            // If the added endpoint belongs to the currently viewed user, refresh the status list
+            if (selectedUserId === userSelectView.value) {
+                fetchEndpoints(selectedUserId);
+            }
+
+        } catch (error) {
+            console.error('Error adding endpoint:', error);
+            alert('Failed to add endpoint.');
+        }
+    }
+
     // --- Event Listeners ---
 
     // 1. Listen for changes on the "View Status" dropdown
     userSelectView.addEventListener('change', () => {
-        fetchEndpoints(userSelectView.value);
+        // Stop any previous polling
+        if (pollingIntervalId) {
+            clearInterval(pollingIntervalId);
+            pollingIntervalId = null;
+        }
+
+        currentViewUserId = userSelectView.value; // Store the selected user ID
+
+        fetchEndpoints(currentViewUserId); // Fetch immediately when selected
+
+        // Start polling ONLY if a valid user is selected
+        if (currentViewUserId) {
+            pollingIntervalId = setInterval(() => {
+                console.log(`Polling for user ID: ${currentViewUserId}...`); // For debugging
+                fetchEndpoints(currentViewUserId);
+            }, 45000); // 45000 milliseconds = 45 seconds
+        }
     });
 
-    // 2. Initial load
-    // Fetch all users as soon as the page loads
+    // 2. Listen for submission on the "Add User" form
+    const addUserForm = document.getElementById('add-user-form');
+    addUserForm.addEventListener('submit', addUser); // <-- ADD THIS
+
+    // 3. Listen for submission on the "Add Endpoint" form
+    const addEndpointForm = document.getElementById('add-endpoint-form');
+    addEndpointForm.addEventListener('submit', addEndpoint); // <-- ADD THIS
+
+    // 4. Initial load
     fetchUsers();
 });
